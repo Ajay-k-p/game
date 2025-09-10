@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <title>Simple Game</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        text-align: center;
+      }
+      #game {
+        width: 300px;
+        height: 300px;
+        border: 1px solid black;
+        margin: 0 auto;
+        position: relative;
+      }
+      #score {
+        font-size: 2em;
+      }
+      #high-score {
+        font-size: 1.5em;
+      }
+      #timer {
+        font-size: 2em;
+        margin-top: 10px;
+      }
+      #start-button {
+        font-size: 1.5em;
+        margin-top: 10px;
+        background-color: #4CAF50;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      #game-over-message {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        padding: 20px;
+        border: 1px solid black;
+        display: none;
+      }
+      #close-button {
+        float: right;
+        background-color: #4CAF50;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Simple Game</h1>
+    <div id="game"></div>
+    <p id="score">0</p>
+    <p id="high-score">High score: 0</p>
+    <p id="timer">Time: 0</p>
+    <button id="start-button">Start</button>
+    <div id="game-over-message">
+      <p>Game Over!</p>
+      <button id="close-button">Close</button>
+    </div>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const game = document.getElementById('game');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('high-score');
+        const timerElement = document.getElementById('timer');
+        const startButton = document.getElementById('start-button');
+        const gameOverMessage = document.getElementById('game-over-message');
+        const closeButton = document.getElementById('close-button');
+        let score = 0;
+        let highScore = 0;
+        let intervalId;
+        let timerId;
+        let isRunning = false;
+        let speed = 1000;
+        let time = 0;
+
+        function startGame() {
+          alert("Game started");
+          isRunning = true;
+          score = 0;
+          time = 0;
+          scoreElement.textContent = score;
+          timerElement.textContent = `Time: ${time}`;
+          gameOverMessage.style.display = 'none';
+          startButton.textContent = 'Stop';
+
+          intervalId = setInterval(() => {
+            const randomX = Math.floor(Math.random() * (300 - 20));
+            const randomY = Math.floor(Math.random() * (300 - 20));
+            const circle = document.createElement('div');
+            circle.style.position = 'absolute';
+            circle.style.left = `${randomX}px`;
+            circle.style.top = `${randomY}px`;
+            circle.style.width = '20px';
+            circle.style.height = '20px';
+            circle.style.borderRadius = '50%';
+            circle.style.backgroundColor = 'red';
+            circle.style.cursor = 'pointer';
+            circle.addEventListener('click', () => {
+              score++;
+              scoreElement.textContent = score;
+              circle.remove();
+              if (score > highScore) {
+                highScore = score;
+                highScoreElement.textContent = `High score: ${highScore}`;
+              }
+            });
+            game.appendChild(circle);
+          }, speed);
+
+          timerId = setInterval(() => {
+            time++;
+            timerElement.textContent = `Time: ${time}`;
+            if (time === 10) {
+              stopGame();
+              gameOverMessage.style.display = 'block';
+            }
+          }, 1000);
+        }
+
+        function stopGame() {
+          isRunning = false;
+          clearInterval(intervalId);
+          clearInterval(timerId);
+          startButton.textContent = 'Start';
+          // Remove all circles from the game area
+          while (game.firstChild) {
+            game.firstChild.remove();
+          }
+        }
+
+        closeButton.addEventListener('click', () => {
+          gameOverMessage.style.display = 'none';
+        });
+
+        startButton.addEventListener('click', () => {
+          if (!isRunning) {
+            startGame();
+          } else {
+            stopGame();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
